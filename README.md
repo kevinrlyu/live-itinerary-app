@@ -182,6 +182,14 @@ SwiftUI views for the iOS Live Activity. The lock-screen card shows the current 
 
 ---
 
+## Native Patches
+
+`patches/react-native+0.81.5.patch` is applied by `patch-package` on every `npm install` (via the `postinstall` script). It changes `RCTTurboModule.mm` so an `NSException` thrown by an async void native method is logged instead of rethrown. Unpatched, React Native 0.81 rethrows it on a background queue where nothing can catch it, and the app aborts on launch (SIGABRT in `ObjCTurboModule::performVoidMethodInvocation`, seen on iOS 26 release builds — see [facebook/react-native#54859](https://github.com/facebook/react-native/issues/54859)).
+
+Because the patch edits React Native's C++/Obj-C source, `app.json` sets `buildReactNativeFromSource: true` under `expo-build-properties`. Without it, iOS builds link Expo's precompiled `React.framework` and the patch has no effect. Drop both once a React Native release ships the upstream fix.
+
+---
+
 ## Environment Variables
 
 Create a `.env` file (or set in your Expo environment) with:
